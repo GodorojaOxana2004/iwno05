@@ -1,0 +1,10 @@
+FROM jenkins/ssh-agent:latest
+
+# Устанавливаем Ansible и клиент SSH
+RUN apt-get update && \
+    apt-get install -y ansible sshpass
+
+# Создаем конфиг, чтобы не проверял host keys (для удобства в лабе)
+RUN mkdir -p /home/jenkins/.ssh && \
+    echo "Host *\n\tStrictHostKeyChecking no\n" > /home/jenkins/.ssh/config && \
+    chown -R jenkins:jenkins /home/jenkins/.ssh

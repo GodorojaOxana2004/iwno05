@@ -1,0 +1,24 @@
+FROM ubuntu:20.04
+
+# Аргумент для передачи публичного ключа
+ARG ANSIBLE_PUB_KEY
+
+# Устанавливаем SSH сервер и python (нужен для работы ansible)
+RUN apt-get update && \
+    apt-get install -y openssh-server python3 sudo && \
+    mkdir /var/run/sshd
+
+# Создаем пользователя ansible
+RUN useradd -m -s /bin/bash ansible && \
+    echo "ansible:ansible" | chpasswd && \
+    usermod -aG sudo ansible && \
+    echo "ansible ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Настраиваем SSH доступ по ключу
+RUN mkdir -p /home/ansible/.ssh && \
+    echo "$ANSIBLE_PUB_KEY" > /home/ansible/.ssh/authorized_keys && \
+    chown -R ansible:ansible /home/ansible/.ssh && \
+    chmod 600 /home/ansible/.ssh/authorized_keys
+
+EXPOSE 22 80
+CMD ["/usr/sbin/sshd", "-D"]

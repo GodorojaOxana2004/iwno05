@@ -1,0 +1,21 @@
+FROM jenkins/ssh-agent:latest
+
+USER root
+
+# Устанавливаем PHP и OpenSSH
+RUN apt-get update && \
+    apt-get install -y php-cli openssh-server && \
+    mkdir -p /var/run/sshd && \
+    ssh-keygen -A
+
+# Настраиваем Jenkins SSH key
+ARG JENKINS_AGENT_SSH_PUBKEY
+RUN mkdir -p /home/jenkins/.ssh && \
+    echo "$JENKINS_AGENT_SSH_PUBKEY" >> /home/jenkins/.ssh/authorized_keys && \
+    chown -R jenkins:jenkins /home/jenkins/.ssh && \
+    chmod 700 /home/jenkins/.ssh && \
+    chmod 600 /home/jenkins/.ssh/authorized_keys
+
+USER jenkins
+
+CMD ["/usr/sbin/sshd", "-D"]
